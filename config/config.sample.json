@@ -1,0 +1,163 @@
+{
+  "sortly": {
+    "api_token": "${SORTLY_API_TOKEN}"
+  },
+  "database": {
+    "server": "${DB_SERVER:-sqlserver}",
+    "username": "${DB_USERNAME:-sa}",
+    "password": "${DB_PASSWORD}",
+    
+    "_comment_inventory": "ROWriter uses multiple tables for inventory. Configure all relevant tables below.",
+    
+    "inventory_tables": [
+      {
+        "table": "inv",
+        "sku_column": "PartNumber",
+        "qty_column": "QtyOnHand",
+        "description": "Main inventory table for general parts"
+      },
+      {
+        "table": "invSnap",
+        "sku_column": "PartNumber",
+        "qty_column": "QtyOnHand",
+        "description": "Inventory snapshot - check if this contains current stock"
+      },
+      {
+        "table": "invtires",
+        "sku_column": "PartNumber",
+        "qty_column": "QtyOnHand",
+        "description": "Tire-specific inventory"
+      }
+    ],
+    
+    "_comment_legacy": "Legacy single-table config (used if inventory_tables not specified)",
+    "inventory_table": "inv",
+    "sku_column": "PartNumber",
+    "quantity_column": "QtyOnHand"
+  },
+  "stores": {
+    "_comment": "Update sortly_folder_id values - run: python map_folders.py --token YOUR_TOKEN",
+    
+    "eatontown": {
+      "database_file": "Eatontown_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Eatontown"
+    },
+    "freehold": {
+      "database_file": "Freehold_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Freehold"
+    },
+    "marlboro_store": {
+      "database_file": "Marlboro_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Marlboro Store"
+    },
+    "toms_river": {
+      "database_file": "TomsRiver_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Toms River"
+    },
+    "woodbridge": {
+      "database_file": "Woodbridge_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Woodbridge"
+    },
+    "atlantic_city": {
+      "database_file": "AtlanticCity_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Atlantic City"
+    },
+    "egg_harbor": {
+      "database_file": "EggHarbor_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Egg Harbor"
+    },
+    "glassboro": {
+      "database_file": "Glassboro_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Glassboro"
+    },
+    "leht_parkertown": {
+      "database_file": "LEHTParkertown_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "LEHT Parkertown"
+    },
+    "turnersville": {
+      "database_file": "Turnersville_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Turnersville"
+    },
+    "woodbury": {
+      "database_file": "Woodbury_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Woodbury"
+    },
+    "bensalem": {
+      "database_file": "Bensalem_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Bensalem"
+    },
+    "bustleton": {
+      "database_file": "Bustleton_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Bustleton"
+    },
+    "cottman": {
+      "database_file": "Cottman_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Cottman"
+    },
+    "hamilton": {
+      "database_file": "Hamilton_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Hamilton"
+    },
+    "philly": {
+      "database_file": "Philly_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Philly"
+    },
+    "cherry_hill": {
+      "database_file": "CherryHill_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Cherry Hill"
+    },
+    "lumberton": {
+      "database_file": "Lumberton_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Lumberton"
+    },
+    "marlton": {
+      "database_file": "Marlton_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Marlton"
+    },
+    "mt_ephraim": {
+      "database_file": "MtEphraim_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "Mt Ephraim"
+    },
+    "west_berlin": {
+      "database_file": "WestBerlin_ROWriter.bak",
+      "sortly_folder_id": 0,
+      "sortly_folder_name": "West Berlin"
+    }
+  },
+  "alerts": {
+    "slack": {
+      "enabled": true,
+      "webhook_url": "${SLACK_WEBHOOK_URL}"
+    },
+    "email": {
+      "enabled": false,
+      "smtp_host": "smtp.gmail.com",
+      "smtp_port": 587,
+      "username": "${SMTP_USERNAME}",
+      "password": "${SMTP_PASSWORD}",
+      "from": "sync@yourcompany.com",
+      "to": ["admin@yourcompany.com"]
+    },
+    "notify_on_success": false
+  }
+}

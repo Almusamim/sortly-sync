@@ -1,0 +1,10 @@
+# Core dependencies
+httpx>=0.27.0        # Async HTTP client for Sortly API
+pyodbc>=5.1.0        # SQL Server driver
+rich>=13.7.0         # Beautiful terminal output
+
+# Scheduler
+croniter>=2.0.0      # Cron expression parsing
+
+# Optional but recommended
+python-dotenv>=1.0.0 # Load .env files (used in dev)

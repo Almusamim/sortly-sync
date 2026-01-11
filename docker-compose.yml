@@ -1,0 +1,127 @@
+version: '3.8'
+
+# ============================================================
+# Sortly Inventory Sync - Self-Contained Setup
+# ============================================================
+# Everything runs from this single directory.
+# Just: docker-compose up -d
+# ============================================================
+
+services:
+
+  # ──────────────────────────────────────────────────────────
+  # SQL Server - For reading ROWriter MDF files
+  # ──────────────────────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sortly-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-YourStrong!Pass123}
+      - MSSQL_PID=Express
+    volumes:
+      # BAK files - put your .bak backup files in ./data/bak/
+      - ./data/bak:/var/data/bak:ro
+      # SQL Server internal data
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - sortly-net
+
+  # ──────────────────────────────────────────────────────────
+  # Sync App - Main application
+  # ──────────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sortly-app
+    env_file:
+      - ./config/.env
+    environment:
+      - DB_SERVER=sqlserver
+      - DB_USERNAME=sa
+      - CONFIG_PATH=/app/config/config.json
+      - DATA_PATH=/app/data
+      - LOG_PATH=/app/logs
+    volumes:
+      # Config (read-only)
+      - ./config:/app/config:ro
+      # Data (read-write for status.db)
+      - ./data:/app/data
+      # Logs
+      - ./logs:/app/logs
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - sortly-net
+    # Keep container running for exec commands
+    command: ["tail", "-f", "/dev/null"]
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────────────────────
+  # Scheduler - Runs sync at 2 AM daily
+  # ──────────────────────────────────────────────────────────
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sortly-scheduler
+    env_file:
+      - ./config/.env
+    environment:
+      - DB_SERVER=sqlserver
+      - DB_USERNAME=sa
+      - CONFIG_PATH=/app/config/config.json
+      - DATA_PATH=/app/data
+      - LOG_PATH=/app/logs
+      - SYNC_SCHEDULE=${SYNC_SCHEDULE:-0 2 * * *}
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - sortly-net
+    command: ["python", "scheduler.py"]
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────────────────────
+  # Health Monitor - Sends alerts if sync fails
+  # ──────────────────────────────────────────────────────────
+  healthcheck:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sortly-health
+    env_file:
+      - ./config/.env
+    environment:
+      - CONFIG_PATH=/app/config/config.json
+      - DATA_PATH=/app/data
+      - LOG_PATH=/app/logs
+      - HEALTH_CHECK_INTERVAL=${HEALTH_CHECK_INTERVAL:-300}
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - sortly-net
+    command: ["python", "healthcheck.py", "--daemon"]
+    restart: unless-stopped
+
+networks:
+  sortly-net:
+    driver: bridge
+
+volumes:
+  sqlserver_data:
